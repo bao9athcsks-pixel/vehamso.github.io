@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vẽ Miền Nghiệm Bất Phương Trình (BPT) - Toán Học</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+    <style>
+       
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: light;
+        }
+
+        :root.dark-mode {
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
+            background-color: #f5f5f5;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode header {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3a8a 100%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle,
+        .mode-select {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .mode-select {
+            padding: 8px 16px;
+        }
+
+        .theme-toggle:hover,
+        .mode-select:hover {
+            opacity: 0.9;
+        }
+        
+        /* Style cho Nút Liên Kết Mới */
+        .external-link-btn {
+            /* Kế thừa style từ theme-toggle/mode-select */
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none; /* Bỏ gạch chân link */
+            display: inline-block; /* Quan trọng để áp dụng padding */
+            line-height: 1.4; /* Đảm bảo căn chỉnh đều */
+        }
+
+        .external-link-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Chỉnh màu cho Dark Mode */
+        body.dark-mode .external-link-btn {
+            background: #4a4a4a;
+            color: #e0e0e0;
+        }
+
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            width: 320px;
+            border-right: 1px solid #e0e0e0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.dark-mode .left-panel {
+            background: #2a2a2a;
+            border-right: 1px solid #404040;
+        }
+
+        .input-section {
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: border-color 0.3s ease;
+        }
+
+        body.dark-mode .input-section {
+            border-bottom: 1px solid #404040;
+        }
+
+        .input-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        body.dark-mode .input-section h3 {
+            color: #e0e0e0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: white;
+            color: #333;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode .input-wrapper input {
+            background: #3a3a3a;
+            border-color: #505050;
+            color: #e0e0e0;
+        }
+
+        .input-wrapper button {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper button:hover {
+            background: #764ba2;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mode-hint {
+            background: #e8f4f8;
+            border-left: 4px solid #45B7D1;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #333;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        body.dark-mode .mode-hint {
+            background: #1e3a40;
+            border-left-color: #4db8d1;
+            color: #b0e0e6;
+        }
+
+        .mode-hint strong {
+            display: block;
+            color: #0277BD;
+            margin-bottom: 4px;
+        }
+
+        body.dark-mode .mode-hint strong {
+            color: #64b5f6;
+        }
+
+        .examples-section {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: border-color 0.3s ease;
+        }
+
+        body.dark-mode .examples-section {
+            border-bottom: 1px solid #404040;
+        }
+
+        .examples-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            user-select: none;
+        }
+
+        .examples-title:hover {
+            color: #764ba2;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .example-btn {
+            text-align: left;
+            padding: 10px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            color: #333;
+        }
+
+        body.dark-mode .example-btn {
+            background: #3a3a3a;
+            border-color: #505050;
+            color: #e0e0e0;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .example-btn .name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .example-btn .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            opacity: 0.8;
+            white-space: pre-wrap;
+        }
+
+        .example-btn .desc {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .functions-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .functions-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        body.dark-mode .functions-section h3 {
+            color: #e0e0e0;
+        }
+
+        .functions-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .function-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            color: #333;
+        }
+
+        body.dark-mode .function-item {
+            background: #3a3a3a;
+            color: #e0e0e0;
+        }
+
+        .function-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            /* Đặt màu đường biên từ code thứ hai */
+            border: 2px solid var(--bpt-color, #007bff);
+        }
+
+        .function-expr {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            padding: 4px 8px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            padding: 16px;
+            font-style: italic;
+        }
+
+        body.dark-mode .empty-message {
+            color: #666;
+        }
+
+        .help-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 11px;
+            color: #666;
+            transition: border-color 0.3s ease, color 0.3s ease;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        body.dark-mode .help-section {
+            border-top: 1px solid #404040;
+            color: #999;
+        }
+
+        .help-section p {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .help-section strong {
+            display: block;
+            color: #333;
+            margin-top: 6px;
+            margin-bottom: 2px;
+        }
+
+        body.dark-mode .help-section strong {
+            color: #e0e0e0;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: #fafafa;
+            padding: 16px;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+            position: relative; /* Thêm position relative cho zoom info */
+        }
+
+        body.dark-mode .right-panel {
+            background: #1a1a1a;
+        }
+
+        #canvas2d,
+        #canvas3d {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            display: block; /* Đảm bảo canvas được hiển thị */
+        }
+
+        body.dark-mode #canvas2d,
+        body.dark-mode #canvas3d {
+            background: #2a2a2a;
+            border-color: #404040;
+        }
+
+        .zoom-info {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: none;
+            /* Thay đổi tên id để tránh trùng lặp với logic chuột */
+        }
+
+        .zoom-info.visible {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="light-mode">
+    <div class="container">
+        <header>
+            <h1>Vẽ Miền Nghiệm Bất Phương Trình (BPT)</h1>
+            <div class="header-controls">
+                <a href="index.html" class="external-link-btn" title="Chuyển sang chế độ vẽ hàm số 2D/3D">
+                    📊 Chế độ Hàm Số
+                </a>
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+            </div>
+        </header>
+
+        <div class="main">
+            <div class="left-panel">
+                <div class="input-section">
+                    <h3>Nhập Bất Phương Trình</h3>
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="functionInput"
+                            placeholder="VD: y >= x^2 - 1 hoặc x^2 + y^2 < 9"
+                        />
+                        <button onclick="addFunction()">Thêm</button>
+                    </div>
+                     <button onclick="clearAllFunctions()" style="margin-top: 8px; padding: 6px; width: 100%; background: #ff6b6b; color: white; border: none; border-radius: 4px; cursor: pointer; transition: background 0.3s ease;">
+                        Xóa tất cả
+                    </button>
+                </div>
+
+                <div class="content">
+                    <div id="modeHint" class="mode-hint">
+                        <strong>CHẾ ĐỘ HIỆN TẠI: VẼ MIỀN NGHIỆM BPT</strong>
+Hệ thống sẽ luôn coi biểu thức là BPT (miền nghiệm) hoặc Phương trình đường biên.
+    
+Sử dụng các toán tử: *<, >, <=, >=*
+    
+Ví dụ nhập:
+-   *Bất Phương Trình:* y >= 2*x + 1 hoặc (x-1)^2 + y^2 < 4
+-   *Đường Biên (Phương trình):* x + y = 5 (sẽ được vẽ đường biên mà không tô màu)
+                    </div>
+
+                    <div class="examples-section">
+                        <div
+                            class="examples-title"
+                            onclick="toggleExamples()"
+                        >
+                            <span id="exampleToggle">▼</span>
+                            Ví dụ nhanh
+                        </div>
+                        <div
+                            id="examplesContainer"
+                            class="examples-grid"
+                        ></div>
+                    </div>
+
+                    <div class="functions-section">
+                        <h3>Danh sách BPT/Phương trình</h3>
+                        <div
+                            id="functionsList"
+                            class="functions-list"
+                        >
+                            <div class="empty-message" style="color: green; font-weight: bold; margin-bottom: 5px; font-style: normal; border: 1px solid #4CAF50; background: #e8f5e9;">
+                                LƯU Ý: Vùng **ĐƯỢC TÔ MÀU** là miền nghiệm chung.
+                            </div>
+                            <div class="empty-message" id="empty-list-message">
+                                Chưa có BPT nào được thêm.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="help-section">
+<strong>Hàm hỗ trợ:</strong>
+sin, cos, tan, sqrt, abs, exp, log, pow (Dùng * cho phép nhân, ví dụ: 2*x)
+
+<strong>Toán tử:</strong>
++, -, *, /, ^, =, <, >, <=, >=
+
+<strong>Điều khiển:</strong>
+- *Kéo/Di chuyển:* Giữ chuột trái và kéo.
+- *Zoom:* Cuộn chuột.
+
+<strong>Lưu ý:</strong>
+Mọi biểu thức phức tạp đều được chuyển về dạng $f(x, y) \text{ op } g(x, y)$, và được phân tích thành hàm.
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <canvas id="canvas2d" width="600" height="600"></canvas>
+                <div id="canvas3d" class="hidden"></div>
+                <div class="zoom-info" id="mouseCoords">x: 0, y: 0</div> 
+            </div>
+        </div>
+    </div>
+
+<script>
+    // === CONFIG VÀ DATA ===
+    const canvas = document.getElementById('canvas2d');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    
+    // Mảng màu cho vùng nghiệm (Feasible Region)
+    const FEASIBLE_COLORS = [
+        [0, 128, 0, 100],      // Xanh lá (semi-transparent)
+        [0, 0, 255, 100],      // Xanh dương
+        [255, 165, 0, 100],    // Cam
+        [128, 0, 128, 100],    // Tím
+        [255, 0, 0, 100],      // Đỏ
+        [255, 192, 203, 100]   // Hồng
+    ];
+
+    // Cấu hình hiển thị (Có thể thay đổi bằng zoom/pan sau này)
+    let SCALE = 30; 
+    let OX = w / 2; 
+    let OY = h / 2; 
+
+    // Mảng chứa các BPT/Phương trình
+    let functions = []; 
+    
+    // Parser cho math.js
+    const parser = math.parser();
+
+    // === UTILS ===
+    function toMath(px, py) {
+        return { x: (px - OX) / SCALE, y: (OY - py) / SCALE };
+    }
+    
+    function toScreen(x, y) {
+        return { px: OX + x * SCALE, py: OY - y * SCALE };
+    }
+    
+    function isDarkMode() {
+        return document.body.classList.contains('dark-mode');
+    }
+
+    // === HÀM PHÂN TÍCH BPT/PT ===
+    function parseExpression(expression) {
+        const operators = ['<=', '>=', '<', '>', '='];
+        for (const op of operators) {
+            if (expression.includes(op)) {
+                const parts = expression.split(op);
+                if (parts.length === 2) {
+                    const left = parts[0].trim();
+                    const right = parts[1].trim();
+                    
+                    // Chuyển về dạng f(x, y) op 0
+                    // Sử dụng math.js để phân tích và chuẩn hóa
+                    try {
+                        // Tạo biểu thức chuẩn hóa: (Left) - (Right)
+                        const normalizedExpr = `(${left}) - (${right})`;
+                        const node = math.parse(normalizedExpr);
+                        
+                        return { 
+                            expr: expression, 
+                            op: op, 
+                            normalized: normalizedExpr,
+                            evaluate: (x, y) => {
+                                parser.set('x', x);
+                                parser.set('y', y);
+                                return node.evaluate(parser.scope);
+                            }
+                        };
+                    } catch (e) {
+                        console.error("Lỗi phân tích cú pháp Math.js:", e);
+                        return null;
+                    }
+                }
+            }
+        }
+        return null; // Không phải BPT/PT hợp lệ
+    }
+
+    // === HÀM XỬ LÝ GIAO DIỆN & DATA ===
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn.innerText = isDarkMode() ? '☀️ Light' : '🌙 Dark';
+        veDoThi(); // Vẽ lại để cập nhật màu trục/lưới
+    }
+    
+    function toggleExamples() {
+        const container = document.getElementById('examplesContainer');
+        const toggleSpan = document.getElementById('exampleToggle');
+        if (container.style.display === 'none' || container.innerHTML === '') {
+            container.style.display = 'grid';
+            toggleSpan.innerText = '▼';
+            renderExamples();
+        } else {
+            container.style.display = 'none';
+            toggleSpan.innerText = '►';
+        }
+    }
+
+    function renderExamples() {
+        const examples = [
+            { name: "Đường thẳng", formula: "2*x + 3*y <= 6", desc: "BPT tuyến tính đơn giản." },
+            { name: "Parabol", formula: "y >= x^2 - 1", desc: "BPT phi tuyến, miền nghiệm bên trên." },
+            { name: "Hình tròn", formula: "x^2 + y^2 < 9", desc: "Miền nghiệm là hình tròn (đường biên nét đứt)." },
+            { name: "Hypebol", formula: "x*y < 4", desc: "Miền nghiệm giữa hai nhánh hypebol." },
+            { name: "Trục X (>=)", formula: "y >= 0", desc: "Miền nghiệm là nửa mặt phẳng trên." },
+            { name: "Trục Y (=)", formula: "x = 5", desc: "Vẽ đường biên thẳng đứng không tô màu." }
+        ];
+
+        const container = document.getElementById('examplesContainer');
+        container.innerHTML = '';
+        examples.forEach(ex => {
+            const btn = document.createElement('button');
+            btn.className = 'example-btn';
+            btn.innerHTML = `<div class="name">${ex.name}</div><div class="formula">${ex.formula}</div><div class="desc">${ex.desc}</div>`;
+            btn.onclick = () => {
+                document.getElementById('functionInput').value = ex.formula;
+                addFunction();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function addFunction() {
+        const input = document.getElementById('functionInput');
+        const expression = input.value.trim().toLowerCase().replace(/\s/g, ''); // Xóa khoảng trắng
+        
+        if (!expression) return;
+
+        const parsed = parseExpression(expression);
+
+        if (!parsed) {
+            alert("BPT/Phương trình không hợp lệ. Vui lòng kiểm tra lại cú pháp.");
+            return;
+        }
+        
+        const colorIndex = functions.length % FEASIBLE_COLORS.length;
+        const color = FEASIBLE_COLORS[colorIndex];
+        const hexColor = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+
+        functions.push({ 
+            ...parsed, 
+            color: hexColor,
+            rgba: `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})` // Dạng CSS cho hiển thị
+        });
+        
+        input.value = '';
+        renderList();
+        veDoThi();
+    }
+
+    function deleteFunction(index) {
+        functions.splice(index, 1);
+        renderList();
+        veDoThi();
+    }
+    
+    function clearAllFunctions() {
+        functions = [];
+        renderList();
+        veDoThi();
+    }
+
+    function renderList() {
+        const container = document.getElementById('functionsList');
+        const listContainer = document.getElementById('empty-list-message').parentNode;
+        const emptyMessage = document.getElementById('empty-list-message');
+        
+        // Xóa các item cũ (trừ message và note)
+        Array.from(listContainer.children).forEach(child => {
+            if (child.classList.contains('function-item')) {
+                listContainer.removeChild(child);
+            }
+        });
+        
+        if (functions.length === 0) {
+            emptyMessage.style.display = 'block';
+        } else {
+            emptyMessage.style.display = 'none';
+            functions.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'function-item';
+                div.style.setProperty('--bpt-color', item.color); 
+                
+                const label = `d${index+1}`;
+                let text = item.expr;
+                
+                div.innerHTML = `
+                    <div class="function-color" style="background: ${item.rgba}; border-color: ${item.color}"></div>
+                    <span class="function-expr"><b>(${label}):</b> ${text}</span> 
+                    <button class="delete-btn" onclick="deleteFunction(${index})">Xóa</button>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+    }
+
+    // === HÀM VẼ TOÁN HỌC (CORE) - Dựa trên logic code thứ hai nhưng điều chỉnh cho BPT tổng quát ===
+
+    function checkFeasibility(val, op) {
+        // Kiểm tra xem giá trị có thỏa mãn BPT (Feasible) hay không
+        // val = f(x, y) - g(x, y)
+        if (op === '<') return val < 0;
+        if (op === '<=') return val <= 0;
+        if (op === '>') return val > 0;
+        if (op === '>=') return val >= 0;
+        // Cho Phương trình, coi như không thỏa mãn BPT (chỉ vẽ đường biên)
+        if (op === '=') return false; 
+        return false;
+    }
+
+    function veDoThi() {
+        // 1. Xóa canvas
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = isDarkMode() ? '#2a2a2a' : 'white';
+        ctx.fillRect(0, 0, w, h);
+
+        const isDark = isDarkMode();
+        
+        // 2. TÔ MÀU VÙNG NGHIỆM (FEASIBLE REGION)
+        if (functions.length > 0) {
+            const imgData = ctx.createImageData(w, h);
+            const data = imgData.data;
+
+            // Duyệt từng pixel
+            for (let py = 0; py < h; py++) {
+                for (let px = 0; px < w; px++) {
+                    const idx = (py * w + px) * 4;
+                    
+                    // Mặc định pixel là nền (trắng hoặc xám tối)
+                    let r = isDark ? 42 : 255; 
+                    let g = isDark ? 42 : 255;
+                    let b = isDark ? 42 : 255;
+                    let a = 255; 
+
+                    const mx = (px - OX) / SCALE;
+                    const my = (OY - py) / SCALE;
+
+                    let isFeasible = true; 
+                    let feasibleIndex = -1; // -1: chưa thỏa mãn BPT nào
+
+                    // Kiểm tra BPT nào thỏa mãn pixel này (feasible)
+                    for (let i = 0; i < functions.length; i++) {
+                        const item = functions[i];
+                        
+                        try {
+                            const val = item.evaluate(mx, my);
+                            
+                            // Chỉ kiểm tra BPT (khác '=')
+                            if (item.op !== '=') {
+                                const check = checkFeasibility(val, item.op);
+
+                                if (check) { 
+                                    // Tô màu dựa trên BPT thỏa mãn đầu tiên (hoặc logic giao/hợp phức tạp hơn nếu cần)
+                                    // Ở đây ta dùng logic tô màu *giao* miền nghiệm: chỉ tô màu khi *tất cả* BPT đều thỏa mãn
+                                    // Nhưng để đơn giản hóa, ta sẽ dùng logic **tô màu khi tất cả BPT (nếu có) đều thỏa mãn**
+                                    feasibleIndex = i; 
+                                } else {
+                                    isFeasible = false; // Bị loại bởi BPT này
+                                    break;
+                                }
+                            }
+                        } catch (e) {
+                             // Bỏ qua nếu có lỗi tính toán (VD: sqrt(-1) - không tô màu)
+                            isFeasible = false; 
+                            break;
+                        }
+                    }
+
+                    if (functions.length > 0 && isFeasible) {
+                        // Áp dụng màu của vùng nghiệm chung
+                        // Do đây là Hệ BPT (Giao Miền Nghiệm), ta có thể chọn một màu chung (VD: màu của BPT cuối cùng)
+                        const lastColor = FEASIBLE_COLORS[functions.length % FEASIBLE_COLORS.length];
+                        data[idx] = lastColor[0]; 
+                        data[idx+1] = lastColor[1]; 
+                        data[idx+2] = lastColor[2]; 
+                        data[idx+3] = 150; // Tăng alpha để dễ nhìn hơn
+                        
+                    } else if (functions.length > 0 && !isFeasible) {
+                         // Vùng không phải miền nghiệm
+                        data[idx] = r; data[idx+1] = g; data[idx+2] = b; data[idx+3] = a; 
+                    } else {
+                        // Không có BPT nào, tô nền
+                        data[idx] = r; data[idx+1] = g; data[idx+2] = b; data[idx+3] = a;
+                    }
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        // 3. VẼ TRỤC TỌA ĐỘ VÀ LƯỚI
+        veTruc();
+
+        // 4. VẼ CÁC ĐƯỜNG BIÊN
+        functions.forEach((item, index) => {
+            // Chỉ vẽ đường biên khi là BPT hoặc Phương trình
+            veDuongBien(item, index);
+        });
+    }
+    
+    function veTruc() {
+        const gridColor = isDarkMode() ? '#404040' : '#e1e1e1';
+        const axisColor = isDarkMode() ? '#e0e0e0' : '#333';
+        
+        // Vẽ lưới
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for(let i=0; i<=w; i+=SCALE) { ctx.moveTo(i,0); ctx.lineTo(i,h); }
+        for(let i=0; i<=h; i+=SCALE) { ctx.moveTo(0,i); ctx.lineTo(w,i); }
+        ctx.stroke();
+
+        // Vẽ trục
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(OX, 0); ctx.lineTo(OX, h); 
+        ctx.moveTo(0, OY); ctx.lineTo(w, OY); 
+        ctx.stroke();
+        
+        // Vẽ tên trục và số
+        ctx.fillStyle = axisColor;
+        ctx.font = 'bold 10px Arial';
+        ctx.fillText('x', w - 10, OY - 5);
+        ctx.fillText('y', OX + 5, 10);
+        
+        for (let i = 1; i * SCALE < w / 2; i++) {
+            ctx.fillText(i, OX + i * SCALE - 5, OY + 15);
+            ctx.fillText(-i, OX - i * SCALE - 5, OY + 15);
+        }
+        for (let i = 1; i * SCALE < h / 2; i++) {
+            ctx.fillText(i, OX + 5, OY - i * SCALE + 5);
+            ctx.fillText(-i, OX + 5, OY + i * SCALE + 5);
+        }
+    }
+
+    // Hàm vẽ đường biên (chỉ vẽ khi f(x,y) = 0)
+    function veDuongBien(item, index) {
+        ctx.strokeStyle = item.color;
+        
+        // Quyết định nét vẽ: nét liền (<=, >=, =) hay nét đứt (<, >)
+        if (item.op === '<' || item.op === '>') {
+            ctx.setLineDash([5, 5]); // Nét đứt
+            ctx.lineWidth = 1.5;
+        } else {
+            ctx.setLineDash([]); // Nét liền
+            ctx.lineWidth = 2;
+        }
+        
+        ctx.beginPath();
+        
+        // Sử dụng một phương pháp đơn giản để vẽ đường biên
+        // bằng cách tìm các điểm có giá trị f(x, y) = 0
+        
+        const step = 0.05; // Bước nhảy nhỏ hơn để vẽ mượt hơn
+        let xMin = -OX / SCALE;
+        let xMax = (w - OX) / SCALE;
+        
+        // Dùng phương pháp Euler hoặc chia nhỏ để vẽ hàm tổng quát f(x,y)=0
+        
+        // Duyệt theo x (áp dụng cho hàm y = f(x))
+        if (!item.normalized.includes('x^2 + y^2')) { // Heuristic: Giả định nếu không phải đường tròn, ta vẽ theo x
+            for (let x = xMin; x <= xMax; x += step) {
+                try {
+                    // Cố gắng giải tìm y khi normalized = 0, nhưng đây là nhiệm vụ khó cho hàm tổng quát.
+                    // Cách đơn giản: Duyệt qua các điểm, tìm điểm giao nhau (cross-product)
+                    
+                    // Do ta đã có hàm f(x, y) - g(x, y) = normalized
+                    // Ta tìm các điểm đổi dấu của normalized(x, y)
+                    const yRange = 10; // Giới hạn tìm kiếm Y
+                    let prevVal = item.evaluate(x, yRange);
+                    
+                    for (let y = yRange - step; y >= -yRange; y -= step) {
+                        const currVal = item.evaluate(x, y);
+                        
+                        // Nếu đổi dấu, đường biên nằm giữa y và y + step
+                        if (Math.sign(prevVal) !== Math.sign(currVal) || currVal === 0) {
+                            const screenPoint = toScreen(x, y);
+                            if (ctx.currentPoint && Math.abs(screenPoint.py - ctx.currentPoint.py) < SCALE * 2) {
+                                ctx.lineTo(screenPoint.px, screenPoint.py);
+                            } else {
+                                ctx.moveTo(screenPoint.px, screenPoint.py);
+                                ctx.currentPoint = screenPoint;
+                            }
+                        }
+                        prevVal = currVal;
+                    }
+                } catch (e) {
+                    // Bỏ qua lỗi
+                }
+            }
+        }
+        
+        // Vẽ đường tròn/elip (dùng cho các hàm phi tuyến)
+        if (item.normalized.includes('x^2 + y^2')) {
+            try {
+                 // Dạng chuẩn: x^2 + y^2 - R^2 = 0
+                const center = { x: 0, y: 0 };
+                let R = 3; // Giả định
+                
+                // Cố gắng tìm tâm và bán kính nếu là dạng (x-a)^2 + (y-b)^2 - R^2 = 0
+                const matches = item.normalized.match(/\((\s*x\s*([-+])\s*(\d+(\.\d+)?)\s*)\s*\)\s*\^\s*2\s*\+\s*\(\s*y\s*([-+])\s*(\d+(\.\d+)?)\s*\)\s*\^\s*2\s*-\s*(\d+(\.\d+)?)/);
+                
+                if (matches) {
+                    center.x = matches[3] ? (matches[2] === '+' ? -parseFloat(matches[3]) : parseFloat(matches[3])) : 0;
+                    center.y = matches[6] ? (matches[5] === '+' ? -parseFloat(matches[6]) : parseFloat(matches[6])) : 0;
+                    R = Math.sqrt(parseFloat(matches[8]));
+                } else {
+                     // Nếu không, chỉ tìm R từ hằng số cuối
+                    const constantMatch = item.normalized.match(/-(\s*(\d+(\.\d+)?)\s*)$/);
+                    if(constantMatch) R = Math.sqrt(parseFloat(constantMatch[2]));
+                }
+                
+                const screenCenter = toScreen(center.x, center.y);
+                const screenR = R * SCALE;
+                
+                if (!isNaN(screenR) && screenR > 0) {
+                     ctx.arc(screenCenter.px, screenCenter.py, screenR, 0, 2 * Math.PI);
+                }
+            } catch (e) {
+                 // Bỏ qua
+            }
+        }
+
+
+        ctx.stroke();
+
+        // Vẽ nhãn BPT
+        ctx.setLineDash([]); 
+        ctx.fillStyle = item.color;
+        ctx.font = 'bold 12px Arial';
+        
+        // Đặt nhãn gần góc trên bên phải (hoặc một vị trí hợp lý khác)
+        const labelText = `d${index+1}`;
+        let labelX = w - 40;
+        let labelY = index * 20 + 20;
+
+        ctx.fillText(labelText, labelX, labelY);
+    }
+    
+    // === ĐIỀU KHIỂN CHUỘT (PAN & ZOOM) ===
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    
+    canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        canvas.style.cursor = 'grabbing';
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const mathCoords = toMath(x, y);
+        document.getElementById('mouseCoords').innerText = `x: ${mathCoords.x.toFixed(2)}, y: ${mathCoords.y.toFixed(2)}`;
+        document.getElementById('mouseCoords').classList.add('visible');
+
+
+        if (isDragging) {
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+
+            OX += dx;
+            OY += dy;
+
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+
+            veDoThi();
+        }
+    });
+    
+    canvas.addEventListener('mouseup', () => {
+        isDragging = false;
+        canvas.style.cursor = 'crosshair';
+    });
+    
+    canvas.addEventListener('mouseleave', () => {
+        isDragging = false;
+        canvas.style.cursor = 'crosshair';
+        document.getElementById('mouseCoords').classList.remove('visible');
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        
+        // Tính toán lại offset (pan) để zoom tại vị trí chuột
+        OX = mouseX - (mouseX - OX) * factor;
+        OY = mouseY - (mouseY - OY) * factor;
+        
+        SCALE *= factor;
+
+        veDoThi();
+    });
+
+
+    // === KHỞI TẠO ===
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleExamples(); // Mở ví dụ khi load
+        renderList();
+        veDoThi();
+        // Cài đặt Dark mode ban đầu
+        if (isDarkMode()) {
+            document.getElementById('themeBtn').innerText = '☀️ Light';
+        }
+    });
+
+</script>
+
+</body>
+</html>
